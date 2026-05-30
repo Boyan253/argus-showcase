@@ -1,0 +1,16 @@
+node_modules/
+data/
+!data/smetkoplan.json
+uploads/
+.env
+.env.production
+*.m4a
+*.db
+*.db-shm
+*.db-wal
+*.log
+BUILD_PLAN*.md
+DEMO_PLAN*.md
+POLISH_PLAN*.md
+screenshots/
+tmp-*

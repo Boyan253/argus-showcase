@@ -1,0 +1,754 @@
+<style>
+  .classify-section {
+    padding: 0;
+    display: grid;
+    gap: 16px;
+  }
+  .classify-section > h2 {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--text-primary);
+    letter-spacing: -0.2px;
+    margin-bottom: 0;
+  }
+
+  /* ===== UPLOAD ZONE ===== */
+  .classify-upload-zone {
+    border: 1px solid var(--card-border);
+    border-radius: var(--radius-card);
+    padding: 18px 20px;
+    text-align: center;
+    cursor: pointer;
+    transition: border-color 0.2s, background 0.2s;
+    margin-bottom: 0;
+    background: var(--card-bg);
+    position: relative;
+    box-shadow: var(--shadow-card);
+  }
+  .classify-upload-zone:hover {
+    border-color: var(--accent);
+    background: var(--accent-light);
+  }
+  .classify-upload-zone.dragover {
+    border-style: dashed;
+    border-color: var(--accent);
+    background: var(--accent-light);
+  }
+  .classify-upload-zone p {
+    margin: 4px 0;
+    color: var(--text-secondary);
+    font-size: 13px;
+  }
+  .classify-upload-zone .upload-icon {
+    font-size: 20px;
+    margin-bottom: 6px;
+    opacity: 0.4;
+  }
+  .classify-upload-zone .upload-hint {
+    font-size: 11px;
+    color: var(--text-secondary);
+    opacity: 0.6;
+  }
+  #classify-file-input {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+
+  /* ===== PROCESSING ===== */
+  .classify-processing {
+    display: none;
+    margin-bottom: 0;
+    padding: 10px 12px;
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: var(--radius-btn);
+    box-shadow: var(--shadow-card);
+    color: var(--text-primary);
+    font-size: 13px;
+  }
+  .classify-spinner {
+    display: inline-block;
+    width: 14px;
+    height: 14px;
+    border: 2px solid var(--accent-soft-border);
+    border-top-color: var(--accent);
+    border-radius: 50%;
+    animation: classify-spin 0.8s linear infinite;
+    vertical-align: middle;
+    margin-right: 6px;
+  }
+  @keyframes classify-spin {
+    to { transform: rotate(360deg); }
+  }
+
+  /* ===== TABLES ===== */
+  .classify-results table,
+  .classify-history table {
+    width: 100%;
+    min-width: 700px;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+  .classify-results,
+  .classify-history,
+  #classify-history-content {
+    margin: 0;
+    overflow-x: auto;
+  }
+  .classify-results th,
+  .classify-history th {
+    text-align: left;
+    padding: 8px 12px;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    font-weight: 700;
+    color: var(--text-secondary);
+    border-bottom: 2px solid var(--card-border);
+    background: var(--surface-muted);
+  }
+  .classify-results td,
+  .classify-history td {
+    padding: 8px 12px;
+    border-bottom: 1px solid var(--surface-subtle);
+    color: var(--text-primary);
+    vertical-align: middle;
+    font-size: 13px;
+  }
+  .classify-results tbody tr:hover,
+  .classify-history tbody tr:hover {
+    background: var(--surface-muted);
+  }
+  .classify-action-cell { min-width: 190px; }
+
+  /* ===== TYPE BADGES ===== */
+  .type-badge {
+    display: inline-block;
+    padding: 2px 9px;
+    border-radius: 10px;
+    font-size: 11px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .type-badge.faktura {
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
+  .type-badge.dogovor {
+    background: var(--contract-soft);
+    color: var(--contract-text);
+  }
+  .type-badge.razpiska {
+    background: var(--success-soft-strong);
+    color: var(--success);
+  }
+  .type-badge.bank {
+    background: var(--warning-soft);
+    color: var(--warning);
+  }
+  .type-badge.drugo {
+    background: var(--surface-subtle);
+    color: var(--text-secondary);
+  }
+
+  /* ===== CONFIDENCE BADGES ===== */
+  .conf-badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 10px;
+    font-size: 11px;
+    font-weight: 600;
+  }
+  .conf-badge.high { background: var(--success-soft-strong); color: var(--success); }
+  .conf-badge.medium { background: var(--warning-soft); color: var(--warning); }
+  .conf-badge.low { background: var(--surface-subtle); color: var(--text-secondary); }
+
+  /* ===== BUTTONS ===== */
+  .btn-confirm,
+  .btn-reassign,
+  .btn-save-reassign {
+    font-family: var(--font);
+    font-size: 12px;
+    font-weight: 600;
+    border: none;
+    padding: 6px 14px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: filter 0.2s, opacity 0.2s;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .btn-confirm {
+    background: var(--success);
+    color: var(--text-inverse);
+    margin-right: 5px;
+  }
+  .btn-reassign {
+    background: var(--card-bg);
+    color: var(--text-secondary);
+    border: 1px solid var(--card-border);
+  }
+  .btn-save-reassign {
+    background: var(--accent);
+    color: var(--text-inverse);
+    margin-top: 6px;
+  }
+  .btn-confirm:hover,
+  .btn-save-reassign:hover { filter: brightness(1.06); }
+  .btn-reassign:hover {
+    border-color: var(--accent);
+    color: var(--text-primary);
+  }
+  .btn-confirm:disabled,
+  .btn-reassign:disabled,
+  .btn-save-reassign:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  /* ===== REASSIGN FORM ===== */
+  .reassign-form {
+    display: none;
+    margin-top: 6px;
+    padding: 10px;
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 6px;
+  }
+  .reassign-form.active { display: block; }
+  .reassign-form select {
+    width: 100%;
+    padding: 6px 30px 6px 10px;
+    border-radius: 6px;
+    border: 1px solid var(--card-border);
+    color: var(--text-primary);
+    font-family: var(--font);
+    font-size: 13px;
+    margin-bottom: 6px;
+    cursor: pointer;
+    appearance: none;
+    background-color: var(--card-bg);
+  }
+  .reassign-form select:focus { outline: none; border-color: var(--accent); }
+
+  /* ===== STATUS TEXT ===== */
+  .status-confirmed { color: var(--success); font-weight: 700; font-size: 12px; }
+  .status-reassigned { color: var(--warning); font-weight: 700; font-size: 12px; }
+
+  /* ===== HISTORY ===== */
+  .classify-history { margin-top: 0; }
+  .classify-history h3 {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 12px;
+  }
+  .classify-empty {
+    color: var(--text-secondary);
+    text-align: center;
+    padding: 24px;
+    font-size: 13px;
+  }
+  .classify-error-cell {
+    color: var(--error);
+    font-size: 12px;
+    border-left: 3px solid var(--error);
+    padding-left: 12px;
+  }
+
+  /* ===== FIXTURE BADGE ===== */
+  .fixture-badge {
+    display: inline-block;
+    background: var(--warning-soft);
+    border: 1px solid var(--warning-soft-border);
+    color: var(--warning);
+    font-size: 10px;
+    padding: 1px 6px;
+    border-radius: 8px;
+    margin-left: 6px;
+  }
+
+  /* ===== ROUTE BUTTONS ===== */
+  .btn-route {
+    background: none;
+    border: 1px solid var(--accent, #1E40AF);
+    color: var(--accent, #1E40AF);
+    padding: 4px 10px;
+    border-radius: 4px;
+    font-size: 11px;
+    cursor: pointer;
+    margin-left: 4px;
+    transition: all 0.15s;
+    font-family: var(--font, inherit);
+  }
+  .btn-route:hover {
+    background: var(--accent, #1E40AF);
+    color: white;
+  }
+
+  @media (max-width: 768px) {
+    .classify-section { gap: 12px; }
+    .classify-upload-zone { padding: 16px 14px; }
+    .btn-confirm,
+    .btn-reassign,
+    .btn-save-reassign {
+      width: 100%;
+    }
+    .btn-confirm {
+      margin-right: 0;
+      margin-bottom: 6px;
+    }
+  }
+</style>
+
+<div class="classify-section">
+  <h2>Класификация на документи</h2>
+
+  <div class="classify-upload-zone" id="classify-drop-zone">
+    <div class="upload-icon">&#128194;</div>
+    <p>Пуснете документи тук за автоматично класифициране</p>
+    <p class="upload-hint">PDF, JPG, PNG, multiple upload, максимум 10MB на файл</p>
+    <input type="file" id="classify-file-input" multiple accept=".pdf,.jpg,.jpeg,.png" />
+  </div>
+
+  <div class="classify-processing" id="classify-processing">
+    <span class="classify-spinner"></span>
+    <span id="classify-progress-text">Класифицира се...</span>
+  </div>
+
+  <div class="card classify-results" id="classify-results" style="display:none;">
+    <table>
+      <thead>
+        <tr>
+          <th>Файл</th>
+          <th>Тип</th>
+          <th>Клиент</th>
+          <th>Резюме</th>
+          <th>Увереност</th>
+          <th>Действие</th>
+        </tr>
+      </thead>
+      <tbody id="classify-results-body"></tbody>
+    </table>
+  </div>
+
+  <div class="card classify-history">
+    <h3>История на класификации</h3>
+    <div id="classify-history-content">
+      <p class="classify-empty">Няма класифицирани документи</p>
+    </div>
+  </div>
+</div>
+
+<script>
+window.initClassifyUI = function initClassifyUI() {
+  const dropZone = document.getElementById('classify-drop-zone');
+  const fileInput = document.getElementById('classify-file-input');
+  const processingDiv = document.getElementById('classify-processing');
+  const progressText = document.getElementById('classify-progress-text');
+  const resultsDiv = document.getElementById('classify-results');
+  const resultsBody = document.getElementById('classify-results-body');
+  const historyContent = document.getElementById('classify-history-content');
+
+  const DOC_TYPES = [
+    { value: 'фактура', label: 'Фактура', cssClass: 'faktura' },
+    { value: 'договор', label: 'Договор', cssClass: 'dogovor' },
+    { value: 'разписка', label: 'Разписка', cssClass: 'razpiska' },
+    { value: 'банково извлечение', label: 'Банково извлечение', cssClass: 'bank' },
+    { value: 'друго', label: 'Друго', cssClass: 'drugo' }
+  ];
+
+  let clientOptions = [];
+
+  function escHtml(value) {
+    if (typeof window.escHtml === 'function') {
+      return window.escHtml(value);
+    }
+    return String(value || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function getCurrentClientEik() {
+    if (typeof window.selectedClientEik === 'function') {
+      return window.selectedClientEik() || '';
+    }
+    const selector = document.getElementById('clientSelector');
+    return selector ? selector.value : '';
+  }
+
+  function getTypeConfig(docType) {
+    const normalized = String(docType || '').toLowerCase();
+    return DOC_TYPES.find((item) => item.value === normalized) || DOC_TYPES[DOC_TYPES.length - 1];
+  }
+
+  function getClientDisplay(client) {
+    if (!client || (!client.name && !client.eik)) {
+      return '—';
+    }
+    return (client.name || '') + (client.eik ? ' (' + client.eik + ')' : '');
+  }
+
+  function showToast(message, type) {
+    if (typeof window.showToast === 'function') {
+      window.showToast(type || 'info', message);
+      return;
+    }
+  }
+
+  function resetResultsState() {
+    processingDiv.style.display = 'none';
+    progressText.textContent = 'Класифицира се...';
+    resultsBody.innerHTML = '';
+    resultsDiv.style.display = 'none';
+    fileInput.value = '';
+  }
+
+  async function ensureClientOptions() {
+    if (clientOptions.length) {
+      return clientOptions;
+    }
+
+    if (typeof window.smetkoplanData === 'function') {
+      const data = window.smetkoplanData();
+      if (data && Array.isArray(data.clients)) {
+        clientOptions = data.clients;
+        return clientOptions;
+      }
+    }
+
+    try {
+      const response = await fetch('/api/smetkoplan');
+      const data = await response.json();
+      clientOptions = Array.isArray(data.clients) ? data.clients : [];
+    } catch {
+      clientOptions = [];
+    }
+
+    return clientOptions;
+  }
+
+  function buildClientOptions(selectedEik) {
+    return clientOptions.map((client) => {
+      const selected = client.eik === selectedEik ? ' selected' : '';
+      return '<option value="' + escHtml(client.eik) + '"' + selected + '>' +
+        escHtml(client.name + ' (' + client.eik + ')') +
+        '</option>';
+    }).join('');
+  }
+
+  function routeToInvoices(docData) {
+    // Store the document info for the invoices tab to pick up
+    window._routedDocument = {
+      doc_id: docData.doc_id,
+      filename: docData.filename,
+      document_type: docData.document_type,
+      client_eik: docData.suggested_client ? docData.suggested_client.eik : getCurrentClientEik()
+    };
+
+    // Dispatch event for notification badge
+    window.dispatchEvent(new CustomEvent('documentRouted', {
+      detail: { target: 'invoices', filename: docData.filename }
+    }));
+
+    // Keep the user in the Documents tab so the notification dot remains visible.
+    showToast('Документът е маркиран за Фактури — отворете таба, когато сте готови', 'info');
+  }
+
+  function routeToBank(docData) {
+    window._routedDocument = {
+      doc_id: docData.doc_id,
+      filename: docData.filename,
+      document_type: docData.document_type
+    };
+
+    // Dispatch event for notification badge
+    window.dispatchEvent(new CustomEvent('documentRouted', {
+      detail: { target: 'bank', filename: docData.filename }
+    }));
+
+    showToast('Документът е маркиран за Банкови извлечения — отворете таба, когато сте готови', 'info');
+  }
+
+  async function addResultRow(data) {
+    await ensureClientOptions();
+
+    const row = document.createElement('tr');
+    row.id = 'classify-row-' + data.doc_id;
+
+    const typeConfig = getTypeConfig(data.document_type);
+    const clientDisplay = getClientDisplay(data.suggested_client);
+    const fixtureBadge = data.fixture_mode ? '<span class="fixture-badge">тест</span>' : '';
+
+    row.innerHTML =
+      '<td>' + escHtml(data.filename) + fixtureBadge + '</td>' +
+      '<td class="classify-type-cell"><span class="type-badge ' + typeConfig.cssClass + '">' + escHtml(typeConfig.label) + '</span></td>' +
+      '<td class="classify-client-cell">' + escHtml(clientDisplay) + '</td>' +
+      '<td>' + escHtml(data.summary || '—') + '</td>' +
+      '<td><span class="conf-badge ' + escHtml(data.confidence || 'medium') + '">' + escHtml(data.confidence || '—') + '</span></td>' +
+      '<td class="classify-action-cell"></td>';
+
+    const actionCell = row.querySelector('.classify-action-cell');
+    const confirmBtn = document.createElement('button');
+    confirmBtn.className = 'btn-confirm';
+    confirmBtn.textContent = 'Потвърди';
+    confirmBtn.addEventListener('click', async () => {
+      confirmBtn.disabled = true;
+      reassignBtn.disabled = true;
+
+      try {
+        const response = await fetch('/api/confirm-classification', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            doc_id: data.doc_id,
+            confirmed_type: data.document_type,
+            confirmed_client_eik: data.suggested_client ? data.suggested_client.eik || '' : ''
+          })
+        });
+        const result = await response.json();
+
+        if (!result.success) {
+          confirmBtn.disabled = false;
+          reassignBtn.disabled = false;
+          showToast(result.error || 'Грешка', 'error');
+          return;
+        }
+
+        actionCell.innerHTML = '<span class="status-confirmed">&#9989; Потвърдено</span>';
+        showToast('Потвърдено', 'success');
+        refreshClassifyHistory();
+      } catch (error) {
+        confirmBtn.disabled = false;
+        reassignBtn.disabled = false;
+        showToast('Мрежова грешка', 'error');
+      }
+    });
+
+    const reassignBtn = document.createElement('button');
+    reassignBtn.className = 'btn-reassign';
+    reassignBtn.textContent = 'Преназначи';
+
+    const reassignForm = document.createElement('div');
+    reassignForm.className = 'reassign-form';
+    reassignForm.innerHTML =
+      '<select class="reassign-type-select">' +
+      DOC_TYPES.map((item) => {
+        const selected = item.value === String(data.document_type || '').toLowerCase() ? ' selected' : '';
+        return '<option value="' + escHtml(item.value) + '"' + selected + '>' + escHtml(item.label) + '</option>';
+      }).join('') +
+      '</select>' +
+      '<select class="reassign-client-select">' +
+      '<option value="">-- Клиент --</option>' +
+      buildClientOptions(data.suggested_client ? data.suggested_client.eik || '' : '') +
+      '</select>';
+
+    const saveBtn = document.createElement('button');
+    saveBtn.className = 'btn-save-reassign';
+    saveBtn.textContent = 'Запази';
+    saveBtn.addEventListener('click', async () => {
+      const typeSelect = reassignForm.querySelector('.reassign-type-select');
+      const clientSelect = reassignForm.querySelector('.reassign-client-select');
+      saveBtn.disabled = true;
+
+      try {
+        const response = await fetch('/api/reassign-classification', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            doc_id: data.doc_id,
+            new_type: typeSelect.value,
+            new_client_eik: clientSelect.value || undefined
+          })
+        });
+        const result = await response.json();
+
+        if (!result.success) {
+          saveBtn.disabled = false;
+          showToast(result.error || 'Грешка', 'error');
+          return;
+        }
+
+        const newTypeConfig = getTypeConfig(result.new_type);
+        row.querySelector('.classify-type-cell').innerHTML =
+          '<span class="type-badge ' + newTypeConfig.cssClass + '">' + escHtml(newTypeConfig.label) + '</span>';
+
+        const selectedOption = clientSelect.selectedOptions.length
+          ? clientSelect.selectedOptions[0].textContent
+          : getClientDisplay({ name: result.new_client_name, eik: result.new_client_eik });
+        row.querySelector('.classify-client-cell').textContent = selectedOption || '—';
+        actionCell.innerHTML = '<span class="status-reassigned">&#9998; Преназначено</span>';
+        showToast('Преназначено', 'info');
+        refreshClassifyHistory();
+      } catch (error) {
+        saveBtn.disabled = false;
+        showToast('Мрежова грешка', 'error');
+      }
+    });
+
+    reassignForm.appendChild(saveBtn);
+    reassignBtn.addEventListener('click', () => {
+      reassignForm.classList.toggle('active');
+    });
+
+    actionCell.appendChild(confirmBtn);
+    actionCell.appendChild(reassignBtn);
+    actionCell.appendChild(reassignForm);
+
+    // Auto-route button
+    if (data.document_type === 'фактура' || data.document_type === 'invoice') {
+      const routeBtn = document.createElement('button');
+      routeBtn.className = 'btn-route';
+      routeBtn.textContent = '→ Фактури';
+      routeBtn.title = 'Изпрати към модул Фактури';
+      routeBtn.addEventListener('click', () => routeToInvoices(data));
+      actionCell.appendChild(routeBtn);
+    }
+
+    if (data.document_type === 'банково извлечение') {
+      const routeBtn = document.createElement('button');
+      routeBtn.className = 'btn-route';
+      routeBtn.textContent = '→ Банка';
+      routeBtn.title = 'Изпрати към Банкови извлечения';
+      routeBtn.addEventListener('click', () => routeToBank(data));
+      actionCell.appendChild(routeBtn);
+    }
+
+    resultsBody.appendChild(row);
+  }
+
+  function addErrorRow(filename, errorMessage) {
+    const row = document.createElement('tr');
+    row.innerHTML =
+      '<td>' + escHtml(filename) + '</td>' +
+      '<td colspan="5" class="classify-error-cell">' + escHtml(errorMessage) + '</td>';
+    resultsBody.appendChild(row);
+  }
+
+  async function handleFiles(files) {
+    resetResultsState();
+    if (!files.length) {
+      return;
+    }
+
+    processingDiv.style.display = 'block';
+    resultsDiv.style.display = 'block';
+
+    for (let index = 0; index < files.length; index += 1) {
+      const file = files[index];
+
+      if (file.size > 10 * 1024 * 1024) {
+        addErrorRow(file.name, 'Файлът надвишава 10MB');
+        continue;
+      }
+
+      progressText.textContent = 'Класифицира се ' + (index + 1) + '/' + files.length + ': ' + file.name + '...';
+
+      try {
+        const formData = new FormData();
+        formData.append('file', file);
+
+        const clientEik = getCurrentClientEik();
+        if (clientEik) {
+          formData.append('client_eik', clientEik);
+        }
+
+        const response = await fetch('/api/classify-document', {
+          method: 'POST',
+          body: formData
+        });
+        const data = await response.json();
+
+        if (!data.success) {
+          addErrorRow(file.name, data.error || 'Грешка при класификация');
+          continue;
+        }
+
+        await addResultRow(data);
+      } catch (error) {
+        addErrorRow(file.name, 'Мрежова грешка: ' + error.message);
+      }
+    }
+
+    processingDiv.style.display = 'none';
+  }
+
+  async function refreshClassifyHistory() {
+    const clientEik = getCurrentClientEik();
+    const url = clientEik
+      ? '/api/classifications?client_eik=' + encodeURIComponent(clientEik)
+      : '/api/classifications';
+
+    try {
+      const response = await fetch(url);
+      const data = await response.json();
+
+      if (!data.classifications || !data.classifications.length) {
+        historyContent.innerHTML = '<p class="classify-empty">Няма класифицирани документи</p>';
+        return;
+      }
+
+      let html = '<table><thead><tr>' +
+        '<th>Файл</th><th>Тип</th><th>Клиент</th><th>Статус</th><th>Дата</th>' +
+        '</tr></thead><tbody>';
+
+      data.classifications.forEach((entry) => {
+        const typeConfig = getTypeConfig(entry.document_type);
+        const statusClass = entry.status === 'confirmed' ? 'status-confirmed' : 'status-reassigned';
+        const statusLabel = entry.status === 'confirmed' ? 'Потвърдено' : 'Преназначено';
+
+        html += '<tr>' +
+          '<td>' + escHtml(entry.filename) + '</td>' +
+          '<td><span class="type-badge ' + typeConfig.cssClass + '">' + escHtml(typeConfig.label) + '</span></td>' +
+          '<td>' + escHtml(getClientDisplay({ name: entry.client_name, eik: entry.client_eik })) + '</td>' +
+          '<td><span class="' + statusClass + '">' + escHtml(statusLabel) + '</span></td>' +
+          '<td>' + escHtml(entry.classified_at ? new Date(entry.classified_at).toLocaleString('bg-BG') : '—') + '</td>' +
+          '</tr>';
+      });
+
+      html += '</tbody></table>';
+      historyContent.innerHTML = html;
+    } catch (error) {
+      historyContent.innerHTML = '<p class="classify-empty">Грешка при зареждане на историята</p>';
+    }
+  }
+
+  dropZone.addEventListener('dragover', (event) => {
+    event.preventDefault();
+    dropZone.classList.add('dragover');
+  });
+
+  dropZone.addEventListener('dragleave', () => {
+    dropZone.classList.remove('dragover');
+  });
+
+  dropZone.addEventListener('drop', (event) => {
+    event.preventDefault();
+    dropZone.classList.remove('dragover');
+    if (event.dataTransfer.files.length > 0) {
+      handleFiles(Array.from(event.dataTransfer.files));
+    }
+  });
+
+  fileInput.addEventListener('change', () => {
+    if (fileInput.files.length > 0) {
+      handleFiles(Array.from(fileInput.files));
+      fileInput.value = '';
+    }
+  });
+
+  window.addEventListener('clientChanged', () => {
+    resetResultsState();
+    refreshClassifyHistory();
+  });
+
+  ensureClientOptions().then(refreshClassifyHistory);
+};
+</script>

@@ -1,0 +1,11 @@
+# Nixpacks config for Railway deployment
+# better-sqlite3 requires native compilation tools (python3, make, g++)
+
+[phases.setup]
+nixPkgs = ["...", "python3", "gcc", "gnumake"]
+
+[phases.install]
+cmds = ["npm ci --omit=dev"]
+
+[start]
+cmd = "node server.js"

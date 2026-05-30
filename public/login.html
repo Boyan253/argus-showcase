@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AutomatON Argus — Вход</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='bg' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%232563EB'/%3E%3Cstop offset='100%25' stop-color='%237C3AED'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='32' height='32' rx='6' fill='url(%23bg)'/%3E%3Cpath d='M16 5L8 25h3.5l1.5-4h6l1.5 4H24L16 5z' fill='white'/%3E%3Cline x1='11' y1='18' x2='21' y2='18' stroke='%232563EB' stroke-width='2'/%3E%3Ccircle cx='16' cy='18' r='2' fill='%2360A5FA'/%3E%3Ccircle cx='11' cy='18' r='1.2' fill='%2393C5FD'/%3E%3Ccircle cx='21' cy='18' r='1.2' fill='%2393C5FD'/%3E%3C/svg%3E">
+<link rel="manifest" href="/manifest.json">
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Cdefs%3E%3ClinearGradient id='bg' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%232563EB'/%3E%3Cstop offset='100%25' stop-color='%237C3AED'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='180' height='180' rx='36' fill='url(%23bg)'/%3E%3Cpath d='M90 28L45 140h20l8-22h34l8 22h20L90 28z' fill='white'/%3E%3Cline x1='62' y1='100' x2='118' y2='100' stroke='%232563EB' stroke-width='7'/%3E%3Ccircle cx='90' cy='100' r='9' fill='%2360A5FA'/%3E%3Ccircle cx='62' cy='100' r='5.5' fill='%2393C5FD'/%3E%3Ccircle cx='118' cy='100' r='5.5' fill='%2393C5FD'/%3E%3C/svg%3E">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Argus">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="description" content="AutomatON Argus — AI платформа за автоматично осчетоводяване на входящи фактури. OCR, контировки, обучение от корекции.">
+<meta name="author" content="AutomatON">
+<meta property="og:title" content="AutomatON Argus — Вход">
+<meta property="og:description" content="Автоматично осчетоводяване на фактури с AI. Качете фактура, получете контировка за 3 секунди.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#1E293B">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'Inter', 'Segoe UI', system-ui, sans-serif;
+  background: #F1F5F9;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.login-card {
+  background: #FFFFFF;
+  border-radius: 8px;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.08), 0 4px 16px rgba(0,0,0,0.06);
+  padding: 40px 36px 32px;
+  max-width: 400px;
+  width: 100%;
+  margin: 0 16px;
+}
+
+.login-header {
+  text-align: center;
+  margin-bottom: 32px;
+}
+
+.login-logo {
+  width: 56px;
+  height: 56px;
+  background: linear-gradient(135deg, #2563EB 0%, #7C3AED 100%);
+  border-radius: 14px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 16px;
+  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
+}
+
+.login-title {
+  font-size: 22px;
+  font-weight: 700;
+  color: #1E293B;
+  letter-spacing: -0.3px;
+  margin-bottom: 4px;
+}
+
+.login-title span {
+  color: #2563EB;
+}
+
+.login-subtitle {
+  font-size: 13px;
+  color: #64748B;
+  font-weight: 400;
+  letter-spacing: 0.2px;
+}
+
+.form-group {
+  margin-bottom: 20px;
+}
+
+.form-group label {
+  display: block;
+  font-size: 13px;
+  font-weight: 500;
+  color: #475569;
+  margin-bottom: 6px;
+}
+
+.form-group input {
+  width: 100%;
+  padding: 10px 14px;
+  border: 1px solid #CBD5E1;
+  border-radius: 6px;
+  font-family: 'Inter', 'Segoe UI', system-ui, sans-serif;
+  font-size: 14px;
+  color: #1E293B;
+  background: #F8FAFC;
+  transition: border-color 0.15s, box-shadow 0.15s;
+  outline: none;
+}
+
+.form-group input:focus {
+  border-color: #2563EB;
+  box-shadow: 0 0 0 3px rgba(37,99,235,0.10);
+  background: #FFFFFF;
+}
+
+.form-group input::placeholder {
+  color: #94A3B8;
+}
+
+.login-btn {
+  width: 100%;
+  padding: 11px 20px;
+  background: linear-gradient(135deg, #2563EB 0%, #7C3AED 100%);
+  color: #FFFFFF;
+  border: none;
+  border-radius: 6px;
+  font-family: 'Inter', 'Segoe UI', system-ui, sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: opacity 0.15s, box-shadow 0.15s;
+  margin-top: 4px;
+  box-shadow: 0 2px 8px rgba(37, 99, 235, 0.2);
+}
+
+.login-btn:hover {
+  opacity: 0.92;
+  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
+}
+
+.login-btn:active {
+  opacity: 0.85;
+}
+
+.login-btn:disabled {
+  background: #94A3B8;
+  cursor: not-allowed;
+}
+
+.error-message {
+  display: none;
+  background: #FEF2F2;
+  border: 1px solid #FECACA;
+  color: #B91C1C;
+  font-size: 13px;
+  padding: 10px 14px;
+  border-radius: 6px;
+  margin-bottom: 20px;
+  text-align: center;
+}
+
+.error-message.visible {
+  display: block;
+}
+
+.login-footer {
+  text-align: center;
+  margin-top: 32px;
+  font-size: 12px;
+  color: #94A3B8;
+}
+
+/* Mobile touch-friendly adjustments */
+@media (max-width: 480px) {
+  .login-card { padding: 32px 24px 24px; margin: 0 12px; }
+  .form-group input { min-height: 44px; font-size: 16px; }
+  .login-btn { min-height: 48px; font-size: 15px; }
+}
+</style>
+</head>
+<body>
+
+<div class="login-card">
+  <div class="login-header">
+    <div class="login-logo"><svg width="28" height="28" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M16 5L8 25h3.5l1.5-4h6l1.5 4H24L16 5z" fill="white"/><line x1="11" y1="18" x2="21" y2="18" stroke="rgba(37,99,235,0.6)" stroke-width="2"/><circle cx="16" cy="18" r="2.2" fill="#60A5FA"/><circle cx="11" cy="18" r="1.3" fill="#93C5FD"/><circle cx="21" cy="18" r="1.3" fill="#93C5FD"/></svg></div>
+    <div class="login-title">Automat<span>ON</span> Argus</div>
+    <div class="login-subtitle">AI Счетоводен Асистент</div>
+  </div>
+
+  <div class="error-message" id="errorMsg"></div>
+
+  <form id="loginForm" autocomplete="on">
+    <div class="form-group" id="emailGroup">
+      <label for="email">Имейл</label>
+      <input type="email" id="email" name="email" placeholder="name@company.bg" required autocomplete="email" autofocus>
+    </div>
+    <div class="form-group" id="passwordGroup">
+      <label for="password">Парола</label>
+      <input type="password" id="password" name="password" placeholder="Въведете парола" required autocomplete="current-password">
+    </div>
+    <div class="form-group" id="totpGroup" style="display:none;">
+      <label for="totpCode">Код за двуфакторна автентикация</label>
+      <input type="text" id="totpCode" name="totpCode" placeholder="Въведете 6-цифрен код" maxlength="6" pattern="[0-9]{6}" autocomplete="one-time-code" style="text-align:center;font-size:18px;font-family:monospace;letter-spacing:4px;">
+    </div>
+    <button type="submit" class="login-btn" id="loginBtn">Вход</button>
+  </form>
+  <div id="ssoDivider" style="display:none;text-align:center;margin:20px 0 12px;position:relative;">
+    <span style="background:#fff;padding:0 12px;font-size:12px;color:#94A3B8;position:relative;z-index:1;">или</span>
+    <div style="position:absolute;top:50%;left:0;right:0;height:1px;background:#E2E8F0;z-index:0;"></div>
+  </div>
+  <button id="ssoBtn" style="display:none;width:100%;padding:11px 20px;background:#F8FAFC;color:#475569;border:1px solid #CBD5E1;border-radius:6px;font-family:'Inter','Segoe UI',system-ui,sans-serif;font-size:14px;font-weight:500;cursor:pointer;transition:background 0.15s,border-color 0.15s;" onclick="window.location.href='/api/auth/sso/login'">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px;margin-right:6px;"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
+    Вход с SSO
+  </button>
+</div>
+
+<div class="login-footer">AutomatON Argus &copy; 2026</div>
+
+<script>
+// Handle SSO callback token
+var params = new URLSearchParams(window.location.search);
+var ssoToken = params.get('sso_token');
+if (ssoToken) {
+  localStorage.setItem('automaton-token', ssoToken);
+  localStorage.removeItem('automaton-active-tab'); // Reset to Фактури tab on fresh login
+  window.history.replaceState({}, '', '/login.html'); // clean URL
+  window.location.href = '/';
+}
+
+function decodeJwtPayload(token) {
+  const parts = token.split('.');
+  if (parts.length < 2) {
+    throw new Error('Invalid token');
+  }
+
+  const normalized = parts[1].replace(/-/g, '+').replace(/_/g, '/');
+  const padded = normalized + '='.repeat((4 - normalized.length % 4) % 4);
+  return JSON.parse(atob(padded));
+}
+
+// If already authenticated, redirect to main page
+(function checkExistingToken() {
+  const token = localStorage.getItem('automaton-token');
+  if (token) {
+    // Verify token is still valid by trying to decode (basic check)
+    try {
+      const payload = decodeJwtPayload(token);
+      if (payload.exp && payload.exp * 1000 > Date.now()) {
+        window.location.href = '/';
+        return;
+      }
+      // Token expired, remove it
+      localStorage.removeItem('automaton-token');
+    } catch (e) {
+      localStorage.removeItem('automaton-token');
+    }
+  }
+})();
+
+const form = document.getElementById('loginForm');
+const errorMsg = document.getElementById('errorMsg');
+const loginBtn = document.getElementById('loginBtn');
+let pendingTempToken = null; // Stores temp_token when 2FA is required
+
+form.addEventListener('submit', async function(e) {
+  e.preventDefault();
+
+  // If we're in 2FA step
+  if (pendingTempToken) {
+    const totpCode = document.getElementById('totpCode').value.trim();
+    if (!totpCode || totpCode.length !== 6) {
+      showError('Моля въведете 6-цифрен код.');
+      return;
+    }
+
+    loginBtn.disabled = true;
+    loginBtn.textContent = 'Проверка...';
+    hideError();
+
+    try {
+      const res = await fetch('/api/auth/2fa/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ temp_token: pendingTempToken, code: totpCode })
+      });
+
+      const data = await res.json();
+
+      if (data.success && data.token) {
+        localStorage.setItem('automaton-token', data.token);
+        localStorage.removeItem('automaton-active-tab'); // Reset to Фактури tab on fresh login
+        window.location.href = '/';
+      } else {
+        showError(data.error || 'Грешен код. Моля опитайте отново.');
+      }
+    } catch (err) {
+      showError('Грешка при свързване със сървъра.');
+    } finally {
+      loginBtn.disabled = false;
+      loginBtn.textContent = 'Потвърди';
+    }
+    return;
+  }
+
+  // Normal login step
+  const email = document.getElementById('email').value.trim();
+  const password = document.getElementById('password').value;
+
+  if (!email || !password) {
+    showError('Моля въведете имейл и парола.');
+    return;
+  }
+
+  loginBtn.disabled = true;
+  loginBtn.textContent = 'Влизане...';
+  hideError();
+
+  try {
+    const res = await fetch('/api/auth/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email, password })
+    });
+
+    const data = await res.json();
+
+    if (data.success && data.requires_2fa && data.temp_token) {
+      // Switch to 2FA step
+      pendingTempToken = data.temp_token;
+      document.getElementById('emailGroup').style.display = 'none';
+      document.getElementById('passwordGroup').style.display = 'none';
+      document.getElementById('totpGroup').style.display = '';
+      document.getElementById('totpCode').focus();
+      loginBtn.textContent = 'Потвърди';
+      loginBtn.disabled = false;
+      return;
+    }
+
+    if (data.success && data.token) {
+      localStorage.setItem('automaton-token', data.token);
+      localStorage.removeItem('automaton-active-tab'); // Reset to Фактури tab on fresh login
+      window.location.href = '/';
+    } else {
+      showError(data.error || 'Грешка при вход. Моля опитайте отново.');
+    }
+  } catch (err) {
+    showError('Грешка при свързване със сървъра.');
+  } finally {
+    if (!pendingTempToken) {
+      loginBtn.disabled = false;
+      loginBtn.textContent = 'Вход';
+    }
+  }
+});
+
+function showError(msg) {
+  errorMsg.textContent = msg;
+  errorMsg.classList.add('visible');
+}
+
+function hideError() {
+  errorMsg.classList.remove('visible');
+}
+
+// White-label branding on login page
+(async function applyLoginBranding() {
+  try {
+    var res = await fetch('/api/branding');
+    var data = await res.json();
+    if (data.success && data.branding) {
+      var b = data.branding;
+      if (b.company_name) {
+        var titleEl = document.querySelector('.login-title');
+        if (titleEl) titleEl.textContent = b.company_name;
+      }
+      if (b.tagline) {
+        var subEl = document.querySelector('.login-subtitle');
+        if (subEl) subEl.textContent = b.tagline;
+      }
+      if (b.primary_color && b.primary_color !== '#1E40AF') {
+        var loginBtn = document.querySelector('.login-btn');
+        if (loginBtn) loginBtn.style.background = 'linear-gradient(135deg, ' + b.primary_color + ' 0%, ' + b.primary_color + ' 100%)';
+        var titleSpan = document.querySelector('.login-title span');
+        if (titleSpan) titleSpan.style.color = b.primary_color;
+        // Focus ring color
+        var style = document.createElement('style');
+        style.textContent = '.form-group input:focus { border-color: ' + b.primary_color + '; box-shadow: 0 0 0 3px ' + b.primary_color + '1a; }';
+        document.head.appendChild(style);
+      }
+      if (b.logo && b.logo.startsWith('data:image/')) {
+        var logoEl = document.querySelector('.login-logo');
+        if (logoEl) {
+          var img = document.createElement('img');
+          img.src = b.logo;
+          img.alt = 'Logo';
+          img.style.cssText = 'width:100%;height:100%;object-fit:contain;border-radius:10px;';
+          logoEl.textContent = '';
+          logoEl.appendChild(img);
+        }
+      }
+      // Update page title and footer (XSS-safe: use textContent)
+      if (b.company_name) {
+        document.title = b.company_name + ' \u2014 \u0412\u0445\u043e\u0434';
+        var footerEl = document.querySelector('.login-footer');
+        if (footerEl) footerEl.textContent = b.company_name + ' \u00A9 2026';
+      }
+    }
+  } catch (e) { /* branding fetch failed - keep defaults */ }
+})();
+
+// SSO button visibility
+(async function checkSSO() {
+  try {
+    var res = await fetch('/api/auth/sso/config');
+    var data = await res.json();
+    if (data.success && data.sso_enabled) {
+      document.getElementById('ssoDivider').style.display = '';
+      var ssoBtn = document.getElementById('ssoBtn');
+      ssoBtn.style.display = '';
+      if (data.provider) {
+        ssoBtn.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px;margin-right:6px;"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg> Вход с SSO (' + data.provider + ')';
+      }
+    }
+  } catch (e) { /* SSO config fetch failed — keep hidden */ }
+})();
+
+// Service Worker Registration
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('/sw.js').catch(function(err) {
+    console.log('SW registration failed:', err);
+  });
+}
+</script>
+</body>
+</html>

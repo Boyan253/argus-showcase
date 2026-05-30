@@ -1,0 +1,520 @@
+<style>
+  .bank-section {
+    padding: 0;
+    display: grid;
+    gap: 16px;
+  }
+  .bank-header { margin-bottom: 0; }
+  .bank-header h2 {
+    margin: 0 0 4px;
+    color: var(--text-primary);
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: -0.2px;
+  }
+  .bank-header p { margin: 0; color: var(--text-secondary); font-size: 13px; }
+  .bank-header p strong { color: var(--text-primary); }
+
+  /* ===== UPLOAD ZONE ===== */
+  .bank-upload-zone {
+    border: 1px solid var(--card-border);
+    border-radius: var(--radius-card);
+    padding: 18px 20px;
+    text-align: center;
+    cursor: pointer;
+    transition: border-color 0.2s, background 0.2s;
+    margin-bottom: 0;
+    position: relative;
+    background: var(--card-bg);
+    box-shadow: var(--shadow-card);
+  }
+  .bank-upload-zone:hover {
+    border-color: var(--accent);
+    background: var(--accent-light);
+  }
+  .bank-upload-zone.dragover {
+    border-style: dashed;
+    border-color: var(--accent);
+    background: var(--accent-light);
+  }
+  .bank-upload-zone .bank-upload-icon {
+    font-size: 20px;
+    margin-bottom: 6px;
+    opacity: 0.4;
+  }
+  .bank-upload-zone p {
+    margin: 0 0 2px;
+    font-size: 13px;
+    color: var(--text-secondary);
+  }
+  .bank-upload-zone .bank-upload-hint {
+    font-size: 11px;
+    color: var(--text-secondary);
+    opacity: 0.6;
+  }
+  .bank-upload-zone input[type="file"] {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+
+  /* ===== STATUS ===== */
+  .bank-status {
+    display: none;
+    padding: 10px 12px;
+    border-radius: var(--radius-btn);
+    margin-bottom: 14px;
+    font-size: 13px;
+  }
+  .bank-status.bank-status-error {
+    background: var(--card-bg);
+    color: var(--error);
+    border: none;
+    border-left: 3px solid var(--error);
+    padding-left: 12px;
+  }
+  .bank-status.bank-status-success {
+    background: var(--success-soft);
+    color: var(--success);
+    border: 1px solid var(--success-soft-border);
+  }
+  .bank-status.bank-status-info {
+    background: var(--accent-soft);
+    color: var(--accent);
+    border: 1px solid var(--accent-soft-border);
+  }
+
+  /* ===== RESULTS & HISTORY ===== */
+  .bank-results,
+  .bank-history {
+    margin: 0;
+  }
+  .bank-results h3,
+  .bank-history h3 {
+    margin: 0 0 12px;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  .bank-table-wrap {
+    overflow-x: auto;
+    overflow-y: hidden;
+  }
+  .bank-table {
+    width: 100%;
+    min-width: 680px;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+  .bank-table th {
+    text-align: left;
+    padding: 8px 12px;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    font-weight: 700;
+    color: var(--text-secondary);
+    border-bottom: 2px solid var(--card-border);
+    background: var(--surface-muted);
+  }
+  .bank-table td {
+    padding: 8px 12px;
+    border-bottom: 1px solid var(--surface-subtle);
+    color: var(--text-primary);
+    vertical-align: middle;
+    font-size: 13px;
+  }
+  .bank-table td.right { text-align: right; }
+  .bank-table td.center { text-align: center; }
+  .bank-table tbody tr:hover {
+    background: var(--surface-muted);
+  }
+  .bank-table .bank-row-approved {
+    background: var(--success-row);
+  }
+  .bank-table .bank-row-approved:hover { background: var(--success-row); }
+  .bank-table small { color: var(--text-secondary); }
+  .bank-empty {
+    text-align: center;
+    padding: 24px;
+    color: var(--text-secondary);
+    font-size: 13px;
+  }
+
+  /* ===== BADGES ===== */
+  .bank-badge {
+    display: inline-block;
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 600;
+  }
+  .bank-badge.high {
+    background: var(--success-soft-strong);
+    color: var(--success);
+  }
+  .bank-badge.medium {
+    background: var(--warning-soft);
+    color: var(--warning);
+  }
+  .bank-badge.none {
+    background: var(--surface-subtle);
+    color: var(--text-secondary);
+  }
+  .bank-no-match { color: var(--text-secondary); font-size: 12px; }
+
+  /* ===== BUTTONS ===== */
+  .bank-approve-btn {
+    font-family: var(--font);
+    font-size: 12px;
+    font-weight: 600;
+    background: var(--success);
+    color: var(--text-inverse);
+    border: 1px solid transparent;
+    padding: 6px 14px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: filter 0.2s, opacity 0.2s;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+  }
+  .bank-approve-btn:hover { filter: brightness(1.06); }
+  .bank-approve-btn:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 2px var(--accent-soft-border);
+  }
+  .bank-approve-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  @media (max-width: 768px) {
+    .bank-section { gap: 12px; }
+    .bank-upload-zone { padding: 16px 14px; }
+  }
+</style>
+
+<div class="bank-section" id="bank-statement-section">
+  <div class="bank-header">
+    <h2>Банкови извлечения</h2>
+    <p>Избран клиент: <strong id="bank-selected-client">&mdash;</strong></p>
+  </div>
+
+  <div class="bank-upload-zone" id="bank-upload-zone">
+    <div class="bank-upload-icon">&#128179;</div>
+    <p>Пуснете CSV или MT940 файл тук или натиснете за избор</p>
+    <p class="bank-upload-hint">Поддържани формати: .csv, .sta, .mt940 — максимум 2MB</p>
+    <input type="file" id="bank-csv-input" accept=".csv,.sta,.mt940,.940" />
+  </div>
+
+  <div class="bank-status" id="bank-status"></div>
+
+  <div class="card bank-results" id="bank-results" style="display:none;">
+    <h3>Резултати от съпоставяне</h3>
+    <div class="bank-table-wrap">
+      <table class="bank-table">
+        <thead>
+          <tr>
+            <th>Дата</th>
+            <th>Сума</th>
+            <th>Описание</th>
+            <th>Съответстваща фактура</th>
+            <th>Увереност</th>
+            <th>Действие</th>
+          </tr>
+        </thead>
+        <tbody id="bank-table-body"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card bank-history">
+    <h3>История на плащанията</h3>
+    <div id="bank-history-content" class="bank-empty">Няма одобрени плащания за избрания клиент</div>
+  </div>
+</div>
+
+<script>
+window.initBankUI = function initBankUI() {
+  const uploadZone = document.getElementById('bank-upload-zone');
+  const fileInput = document.getElementById('bank-csv-input');
+  const statusDiv = document.getElementById('bank-status');
+  const resultsDiv = document.getElementById('bank-results');
+  const tableBody = document.getElementById('bank-table-body');
+  const selectedClientEl = document.getElementById('bank-selected-client');
+  const historyContent = document.getElementById('bank-history-content');
+
+  let currentStatementId = null;
+
+  function getCurrentClientEik() {
+    if (typeof window.selectedClientEik === 'function') {
+      return window.selectedClientEik() || '';
+    }
+    const selector = document.getElementById('clientSelector');
+    return selector ? selector.value : '';
+  }
+
+  function getCurrentClientLabel() {
+    const selector = document.getElementById('clientSelector');
+    return selector && selector.selectedOptions.length
+      ? selector.selectedOptions[0].textContent
+      : '—';
+  }
+
+  function escHtml(value) {
+    if (typeof window.escHtml === 'function') {
+      return window.escHtml(value);
+    }
+    return String(value || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function formatAmount(amount) {
+    if (typeof window.formatBGN === 'function') {
+      return window.formatBGN(amount);
+    }
+    return Number(amount || 0).toFixed(2).replace('.', ',') + ' лв';
+  }
+
+  function updateClientLabel() {
+    selectedClientEl.textContent = getCurrentClientLabel();
+  }
+
+  function showStatus(message, type) {
+    statusDiv.style.display = 'block';
+    statusDiv.textContent = message;
+    statusDiv.className = 'bank-status';
+
+    if (type === 'error') {
+      statusDiv.classList.add('bank-status-error');
+      return;
+    }
+
+    if (type === 'success') {
+      statusDiv.classList.add('bank-status-success');
+      return;
+    }
+
+    statusDiv.classList.add('bank-status-info');
+  }
+
+  function getConfidenceBadge(confidence) {
+    if (confidence === 'high') {
+      return '<span class="bank-badge high">Висока</span>';
+    }
+    if (confidence === 'medium') {
+      return '<span class="bank-badge medium">Средна</span>';
+    }
+    return '<span class="bank-badge none">Няма</span>';
+  }
+
+  function renderResults(transactions) {
+    tableBody.innerHTML = '';
+
+    if (!transactions.length) {
+      resultsDiv.style.display = 'none';
+      return;
+    }
+
+    resultsDiv.style.display = 'block';
+
+    transactions.forEach((tx) => {
+      const row = document.createElement('tr');
+      row.id = `bank-row-${tx.index}`;
+
+      const matchHtml = tx.matched_invoice
+        ? 'Фактура №' + escHtml(tx.matched_invoice.invoice_number) +
+          '<br><small>' + escHtml(tx.matched_invoice.supplier_name) + '</small>'
+        : '<span class="bank-no-match">Няма намерено съответствие</span>';
+
+      row.innerHTML =
+        '<td>' + escHtml(tx.date) + '</td>' +
+        '<td class="right">' + escHtml(formatAmount(tx.amount)) + '</td>' +
+        '<td>' + escHtml(tx.description) + '</td>' +
+        '<td>' + matchHtml + '</td>' +
+        '<td class="center">' + getConfidenceBadge(tx.match_confidence) + '</td>' +
+        '<td class="center"></td>';
+
+      const actionCell = row.lastElementChild;
+      if (tx.matched_invoice) {
+        const approveBtn = document.createElement('button');
+        approveBtn.className = 'bank-approve-btn';
+        approveBtn.textContent = 'Одобри';
+        approveBtn.addEventListener('click', () => approveMatch(approveBtn, tx.index, tx.matched_invoice.invoice_id));
+        actionCell.appendChild(approveBtn);
+      }
+
+      tableBody.appendChild(row);
+    });
+  }
+
+  async function loadPaymentHistory() {
+    const clientEik = getCurrentClientEik();
+    if (!clientEik) {
+      historyContent.className = 'bank-empty';
+      historyContent.textContent = 'Няма избран клиент';
+      return;
+    }
+
+    try {
+      const response = await fetch('/api/history?client_eik=' + encodeURIComponent(clientEik));
+      const data = await response.json();
+      const paymentEntries = (data.history || []).filter((entry) => entry.type === 'payment');
+
+      if (!paymentEntries.length) {
+        historyContent.className = 'bank-empty';
+        historyContent.textContent = 'Няма одобрени плащания за избрания клиент';
+        return;
+      }
+
+      historyContent.className = '';
+      let html = '<div class="bank-table-wrap"><table class="bank-table"><thead><tr>' +
+        '<th>Дата</th><th>Фактура</th><th>Доставчик</th><th>Контировка</th><th>Сума</th>' +
+        '</tr></thead><tbody>';
+
+      paymentEntries.forEach((entry) => {
+        html += '<tr>' +
+          '<td>' + escHtml(entry.processed_at ? new Date(entry.processed_at).toLocaleString('bg-BG') : '—') + '</td>' +
+          '<td>' + escHtml(entry.invoice_number || '—') + '</td>' +
+          '<td>' + escHtml(entry.supplier_name || '—') + '</td>' +
+          '<td>' + escHtml('Дт ' + entry.debit_account + ' / Кт ' + entry.credit_account) + '</td>' +
+          '<td class="right">' + escHtml(formatAmount(entry.amount)) + '</td>' +
+          '</tr>';
+      });
+
+      html += '</tbody></table></div>';
+      historyContent.innerHTML = html;
+    } catch (error) {
+      historyContent.className = 'bank-empty';
+      historyContent.textContent = 'Грешка при зареждане на историята';
+    }
+  }
+
+  async function handleFile(file) {
+    const lowerName = file.name.toLowerCase();
+    const supportedExts = ['.csv', '.sta', '.mt940', '.940'];
+    if (!supportedExts.some(ext => lowerName.endsWith(ext))) {
+      showStatus('Поддържани формати: CSV, MT940 (.csv, .sta, .mt940).', 'error');
+      return;
+    }
+
+    showStatus('Обработка на банково извлечение...', 'info');
+
+    const formData = new FormData();
+    formData.append('file', file);
+    formData.append('client_eik', getCurrentClientEik());
+
+    try {
+      const response = await fetch('/api/upload-statement', {
+        method: 'POST',
+        body: formData
+      });
+      const data = await response.json();
+
+      if (!data.success) {
+        resultsDiv.style.display = 'none';
+        showStatus(data.error || 'Грешка при обработка.', 'error');
+        return;
+      }
+
+      currentStatementId = data.statement_id;
+      renderResults(data.transactions || []);
+
+      const matchedCount = (data.transactions || []).filter((tx) => tx.match_confidence !== 'none').length;
+      showStatus(
+        'Обработени ' + (data.transactions || []).length + ' транзакции. Намерени ' + matchedCount + ' съответствия.' +
+          (data.fixture_mode ? ' (тестов режим)' : ''),
+        'success'
+      );
+    } catch (error) {
+      resultsDiv.style.display = 'none';
+      showStatus('Грешка при връзка със сървъра: ' + error.message, 'error');
+    }
+  }
+
+  async function approveMatch(button, transactionIndex, invoiceId) {
+    button.disabled = true;
+    button.textContent = '...';
+
+    try {
+      const response = await fetch('/api/approve-match', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          statement_id: currentStatementId,
+          transaction_index: transactionIndex,
+          invoice_id: invoiceId
+        })
+      });
+      const data = await response.json();
+
+      if (!data.success) {
+        button.disabled = false;
+        button.textContent = 'Одобри';
+        showStatus(data.error || 'Грешка при запис.', 'error');
+        return;
+      }
+
+      button.textContent = 'Одобрено';
+      const row = document.getElementById(`bank-row-${transactionIndex}`);
+      if (row) {
+        row.classList.add('bank-row-approved');
+      }
+      loadPaymentHistory();
+      if (typeof window.showToast === 'function') {
+        window.showToast('success', 'Плащането е записано');
+      }
+    } catch (error) {
+      button.disabled = false;
+      button.textContent = 'Одобри';
+      showStatus('Грешка при връзка със сървъра.', 'error');
+    }
+  }
+
+  uploadZone.addEventListener('dragover', (event) => {
+    event.preventDefault();
+    uploadZone.classList.add('dragover');
+  });
+
+  uploadZone.addEventListener('dragleave', () => {
+    uploadZone.classList.remove('dragover');
+  });
+
+  uploadZone.addEventListener('drop', (event) => {
+    event.preventDefault();
+    uploadZone.classList.remove('dragover');
+    if (event.dataTransfer.files.length > 0) {
+      handleFile(event.dataTransfer.files[0]);
+    }
+  });
+
+  fileInput.addEventListener('change', () => {
+    if (fileInput.files.length > 0) {
+      handleFile(fileInput.files[0]);
+      fileInput.value = '';
+    }
+  });
+
+  window.addEventListener('clientChanged', () => {
+    currentStatementId = null;
+    tableBody.innerHTML = '';
+    resultsDiv.style.display = 'none';
+    statusDiv.style.display = 'none';
+    statusDiv.className = 'bank-status';
+    uploadZone.style.display = '';
+    updateClientLabel();
+    loadPaymentHistory();
+  });
+
+  updateClientLabel();
+  loadPaymentHistory();
+};
+</script>
